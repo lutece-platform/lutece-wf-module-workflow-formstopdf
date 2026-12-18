@@ -1,6 +1,9 @@
 package fr.paris.lutece.plugins.workflow.modules.formspdf.business;
 
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 import org.junit.jupiter.api.Test;
 
 import fr.paris.lutece.plugins.workflowcore.business.config.ITaskConfigDAO;
@@ -138,5 +141,43 @@ public class TestFormsToPdf extends LuteceTestCase
 
 		_formsPDFTaskConfigDAO.delete( 4343 );
 		_formsPDFTaskTemplateDAO.delete( formsPDFTaskTemplate.getId( ) );
+	}
+
+	/**
+	 * The templates offered for a form are its own templates plus the generic ones; is_generic is a SMALLINT, the query compares it
+	 * with 1 (PostgreSQL refuses smallint = true)
+	 */
+	@Test
+	public void testLoadByIdFormPlusGenerics( )
+	{
+		FormsPDFTaskTemplate generic = newTemplate( "generic-36238", -1, true );
+		FormsPDFTaskTemplate own = newTemplate( "own-36238", 36238, false );
+		FormsPDFTaskTemplate other = newTemplate( "other-36238", 36239, false );
+		try
+		{
+			List<String> listNames = _formsPDFTaskTemplateDAO.loadByIdFormPlusGenerics( 36238 ).stream( ).map( FormsPDFTaskTemplate::getName )
+					.collect( Collectors.toList( ) );
+
+			assertTrue( listNames.contains( "generic-36238" ), listNames.toString( ) );
+			assertTrue( listNames.contains( "own-36238" ), listNames.toString( ) );
+			assertFalse( listNames.contains( "other-36238" ), listNames.toString( ) );
+		}
+		finally
+		{
+			_formsPDFTaskTemplateDAO.delete( generic.getId( ) );
+			_formsPDFTaskTemplateDAO.delete( own.getId( ) );
+			_formsPDFTaskTemplateDAO.delete( other.getId( ) );
+		}
+	}
+
+	private FormsPDFTaskTemplate newTemplate( String strName, int nIdForm, boolean bGeneric )
+	{
+		FormsPDFTaskTemplate template = new FormsPDFTaskTemplate( );
+		template.setName( strName );
+		template.setContent( "content" );
+		template.setIdForm( nIdForm );
+		template.setGeneric( bGeneric );
+		_formsPDFTaskTemplateDAO.insert( template );
+		return template;
 	}
 }

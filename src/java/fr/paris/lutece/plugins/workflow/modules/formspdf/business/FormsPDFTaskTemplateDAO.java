@@ -53,7 +53,7 @@ public class FormsPDFTaskTemplateDAO implements IFormsPDFTaskTemplateDAO
     private static final String SQL_QUERY_SELECT_WITH_FORM = "SELECT workflow_template.id_template, workflow_template.name, workflow_template.id_form, form.title, workflow_template.is_generic, workflow_template.content, workflow_template.is_rte, workflow_template.file_name, workflow_template.is_replace_empty_response FROM workflow_task_formspdf_template workflow_template"
             + " LEFT JOIN forms_form form ON form.id_form = workflow_template.id_form";
 
-    private static final String SQL_QUERY_SELECT_BY_ID_FORM_OR_GENERIC = SQL_QUERY_SELECTALL + " WHERE id_form = ? OR is_generic = true";
+    private static final String SQL_QUERY_SELECT_BY_ID_FORM_OR_GENERIC = SQL_QUERY_SELECTALL + " WHERE id_form = ? OR is_generic = 1";
 
     private static final String SQL_QUERY_INSERT = "INSERT INTO workflow_task_formspdf_template ( name, id_form, is_generic, content, is_rte, file_name, is_replace_empty_response ) VALUES ( ?, ?, ?, ?, ?, ?, ? ) ";
 
