@@ -69,7 +69,8 @@ import fr.paris.lutece.plugins.forms.service.provider.GenericFormsProvider;
 import fr.paris.lutece.plugins.forms.business.FormQuestionResponse;
 import fr.paris.lutece.portal.service.template.AppTemplateService;
 import fr.paris.lutece.portal.service.util.AppException;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.portal.web.l10n.LocaleService;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
@@ -84,6 +85,7 @@ import jakarta.servlet.http.HttpServletRequest;
 @Named( "workflow-formspdf.formsPDFTask" )
 public class FormsPDFTask extends Task
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
 
     /**
      * The task title
@@ -134,7 +136,7 @@ public class FormsPDFTask extends Task
 
         if ( user == null )
         {
-            AppLogService.error( "FormsPDFTask {}: no back office user runs the action (automatic action), no PDF generated for the history {}",
+            LOGGER.error( "FormsPDFTask {}: no back office user runs the action (automatic action), no PDF generated for the history {}",
                     getId( ), nIdResourceHistory );
             return;
         }
@@ -194,7 +196,7 @@ public class FormsPDFTask extends Task
                 }
                 catch( Exception e )
                 {
-                    AppLogService.error( "FormsPDFTask, invalid file_name {} for template {}", ( ) -> templatePdfFileName,
+                    LOGGER.error( "FormsPDFTask, invalid file_name {} for template {}", ( ) -> templatePdfFileName,
                             ( ) -> formsPDFTaskConfig.getIdTemplate( ) );
                 }
                 if ( 0 < pdfFileName.length( ) )

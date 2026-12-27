@@ -48,7 +48,8 @@ import fr.paris.lutece.plugins.forms.business.FormResponse;
 import fr.paris.lutece.plugins.html2pdf.service.PdfConverterService;
 import fr.paris.lutece.plugins.html2pdf.service.PdfConverterServiceException;
 import fr.paris.lutece.plugins.workflow.modules.formspdf.business.FormsPDFTaskTemplate;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.portal.service.util.AppPropertiesService;
 import fr.paris.lutece.util.file.FileUtil;
 
@@ -57,6 +58,7 @@ import fr.paris.lutece.util.file.FileUtil;
  */
 public class HtmlToPDFGenerator extends AbstractFileGenerator
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
 
     /**
      * Instantiates a new html to PDF generator.
@@ -174,13 +176,13 @@ public class HtmlToPDFGenerator extends AbstractFileGenerator
         catch( PdfConverterServiceException e )
         {
             strError = "Une erreur s'est produite lors de la generation de l'edition";
-            AppLogService.error( strError, e );
+            LOGGER.error( strError, e );
             throw new RuntimeException( strError, e );
         }
         catch( IOException e )
         {
             strError = "Une erreur s'est produite lors de la generation de l'edition";
-            AppLogService.error( strError, e );
+            LOGGER.error( strError, e );
             throw new RuntimeException( strError, e );
         }
 
