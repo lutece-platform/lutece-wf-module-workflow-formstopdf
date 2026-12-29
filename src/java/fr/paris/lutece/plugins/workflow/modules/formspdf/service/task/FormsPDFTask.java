@@ -33,6 +33,7 @@
  */
 package fr.paris.lutece.plugins.workflow.modules.formspdf.service.task;
 
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -149,7 +150,6 @@ public class FormsPDFTask extends Task
 
         // Id of the Form to modify
         int nIdFormResponse = 0;
-        String strError = "";
         FormsPDFTaskTemplate formsPDFTaskTemplate = null;
         try
         {
@@ -168,7 +168,8 @@ public class FormsPDFTask extends Task
 
             if ( formsPDFTaskTemplate == null )
             {
-                throw new AppException( "FormsPDFTask " + getId( ) + ": the template " + formsPDFTaskConfig.getIdTemplate( ) + " does not exist" );
+                // not written by the constructor: the exception thrown at the end is written once
+                throw new AppException( "The template " + formsPDFTaskConfig.getIdTemplate( ) + " does not exist", null, false );
             }
 
             if ( formsPDFTaskTemplate.isReplaceEmpty( ) )
@@ -196,8 +197,8 @@ public class FormsPDFTask extends Task
                 }
                 catch( Exception e )
                 {
-                    LOGGER.error( "FormsPDFTask, invalid file_name {} for template {}", ( ) -> templatePdfFileName,
-                            ( ) -> formsPDFTaskConfig.getIdTemplate( ) );
+                    LOGGER.error( "FormsPDFTask {}: the file name of the template {} cannot be built, the PDF of the form response {} is named after the form only",
+                            getId( ), formsPDFTaskConfig.getIdTemplate( ), nIdFormResponse, RepeatedErrorLog.withoutMessages( e ) );
                 }
                 if ( 0 < pdfFileName.length( ) )
                 {
@@ -218,7 +219,7 @@ public class FormsPDFTask extends Task
             HtmlToPDFGenerator htmltopdf = new HtmlToPDFGenerator( "error", I18nService.getLocalizedString( PROPERTY_LABEL_DESCRIPTION, locale ),
                     new FormResponse( ), errorTemplate );
             _temporaryFileGeneratorService.generateFile( htmltopdf, user );
-            throw new RuntimeException( strError, e );
+            throw new AppException( "FormsPDFTask " + getId( ) + ": PDF not generated for the form response " + nIdFormResponse + " (resource history " + nIdResourceHistory + ")", e, false );
         }
     }
 
